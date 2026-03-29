@@ -14,13 +14,10 @@ type NavLink = {
 export const Navbar = ({ headers }: { headers: ReadonlyHeaders }) => {
   const t = useTranslations("nav");
 
-  const fullUrl = headers.get("x-url") || headers.get("referer") || "";
-  const hasFrontend = fullUrl.includes("frontend");
-
-  let nav: NavLink[] = [
+  const nav: NavLink[] = [
     { label: t("work"), href: "/work" },
     { label: t("blog"), href: "/blog" },
-    { label: t("resume"), href: "/resume" },
+    // { label: t("resume"), href: "/resume" },
     {
       label: t("github"),
       href: "https://github.com/facoleur",
@@ -32,10 +29,6 @@ export const Navbar = ({ headers }: { headers: ReadonlyHeaders }) => {
       external: true,
     },
   ];
-
-  if (!hasFrontend) {
-    nav = nav.filter((n) => n.href !== "/work");
-  }
 
   return (
     <header>

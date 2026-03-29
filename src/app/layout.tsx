@@ -3,19 +3,25 @@ import { Navbar } from "@/components/Navbar";
 import { Providers } from "@/components/QueryLayout";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
-import { Inter } from "next/font/google";
+import { Rubik } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// const inter = Inter({
+//   variable: "--font-inter",
+//   subsets: ["latin"],
+// });
+
+const inter = Rubik({
+  variable: "--font-rubik",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: "Luca Ferro",
   description:
-    "Personal website of Luca Ferro, a UX/UI designer and frontend developer.",
+    "Luca Ferro is a UX/UI designer and frontend developer with hands-on DeFi experience.",
   icons: {
     icon: "/favicon.png",
   },

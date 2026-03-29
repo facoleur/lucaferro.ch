@@ -16,16 +16,17 @@
         "title": "Frontend",
         "desc": "Building performant and scalable web applications that last."
       },
-      "data": {
-        "title": "Data",
-        "desc": "Transforming data into insights through research, visualization, and pipelines."
+      "web3": {
+        "title": "Web3 & DeFi",
+        "desc": "Onchain interfaces and protocol integrations built by someone who actually uses them."
       }
     }
   },
   "filters": {
     "all": "All"
   },
-  "rooted": "I design and develop high-performing, intuitive frontend interfaces with over 4 years of experience, collaborating with Swiss and international teams to deliver digital projects.",
+  "rooted1": "Pixel-perfect interfaces at speed.",
+  "rooted2": "Less back-and-forth, more iterations, faster product-market fit.",
   "projects": {
     "title": "Featured Projects"
   },

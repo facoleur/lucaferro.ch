@@ -64,7 +64,7 @@ export const Posts = async ({ publications }: { publications: Post[] }) => {
               />
             )}
             <div>
-              <p className="mt-1 !mb-1 !text-slate-600">
+              <p className="mt-1 !mb-1 text-sm !text-slate-600">
                 {new Date(post.date).toLocaleDateString(locale, {
                   year: "numeric",
                   month: "long",
@@ -72,7 +72,7 @@ export const Posts = async ({ publications }: { publications: Post[] }) => {
                 })}
               </p>
               <h4 className="!mb-1.5">{post.title}</h4>
-              <p>{post.snippet}</p>
+              <p className="text-sm text-slate-600 mb-0!">{post.snippet}</p>
             </div>
           </Link>
         ))}

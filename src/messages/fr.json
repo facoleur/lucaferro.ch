@@ -16,16 +16,17 @@
         "title": "Frontend",
         "desc": "Créer des applications web performantes, scalables et faites pour durer."
       },
-      "data": {
-        "title": "Data",
-        "desc": "Transformer des données brutes en informations exploitables."
+      "web3": {
+        "title": "Web3 & DeFi",
+        "desc": "Interfaces onchain et intégrations de protocoles, conçues par quelqu'un qui les utilise au quotidien."
       }
     }
   },
   "filters": {
     "all": "Tous"
   },
-  "rooted": "Je conçois et développe des interfaces frontend performantes et intuitives depuis plus de 4 ans, en collaborant avec des équipes suisses et internationales pour concrétiser des projets numériques.",
+  "rooted1": "Des interfaces pixel-perfect, livrées vite.",
+  "rooted2": "Moins d'allers-retours, plus d'itérations, un product-market fit plus rapide.",
   "projects": {
     "title": "Projets à la une"
   },
