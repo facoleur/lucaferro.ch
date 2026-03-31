@@ -38,10 +38,18 @@ export const GridPosts = async ({ publications }: { publications: Post[] }) => {
   );
 };
 
-export const Posts = async ({ publications }: { publications: Post[] }) => {
-  const sortedPosts = [...publications].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+export const Posts = async ({
+  publications,
+  preserveOrder = false,
+}: {
+  publications: Post[];
+  preserveOrder?: boolean;
+}) => {
+  const sortedPosts = preserveOrder
+    ? publications
+    : [...publications].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      );
 
   const locale = await getLocale();
 

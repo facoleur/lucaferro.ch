@@ -61,7 +61,7 @@ export default function Home() {
 
           <div>
             <h3>{t("projects.title")}</h3>
-            <Posts publications={featuredProjects} />
+            <Posts publications={featuredProjects} preserveOrder />
           </div>
 
           <div>
