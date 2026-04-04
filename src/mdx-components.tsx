@@ -63,7 +63,7 @@ export const mdxComponents: MDXComponents = {
   ),
   h2: (props) => (
     <h2
-      className="!mt-12 !mb-8 text-2xl leading-[1.35] font-medium"
+      className="!mt-10 !mb-4 text-2xl leading-[1.35] font-medium"
       {...props}
     />
   ),
@@ -77,7 +77,7 @@ export const mdxComponents: MDXComponents = {
   // Paragraphs
   p: (props) => (
     <p
-      className="mb-[1.1em] !leading-8 text-slate-700 dark:!text-slate-300"
+      className="mb-[1.1em] !leading-[1.85rem] text-slate-500 dark:!text-slate-400"
       {...props}
     />
   ),
@@ -98,9 +98,12 @@ export const mdxComponents: MDXComponents = {
   ),
   li: (props) => (
     <li
-      className="list-inside list-disc text-base font-normal text-slate-600 dark:!text-slate-300 [&>*]:inline"
+      className="list-inside list-disc text-base font-normal text-slate-500 dark:!text-slate-400 [&>*]:inline"
       {...props}
     />
+  ),
+  strong: (props) => (
+    <strong className="font-semibold text-slate-700 dark:text-slate-200" {...props} />
   ),
   // eslint-disable-next-line
   img: (props) => <img className="mt-8 rounded-lg" {...props} />,
