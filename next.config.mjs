@@ -2,6 +2,7 @@
 import createMDX from "@next/mdx";
 import { withContentlayer } from "next-contentlayer2";
 import createNextIntlPlugin from "next-intl/plugin";
+import { prettyCodeOptions } from "./mdx-code.config.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -18,7 +19,7 @@ const withMDX = createMDX({
       ["remark-mdx-frontmatter", { name: "metadata" }],
       "remarkMath",
     ],
-    rehypePlugins: ["rehypeKatex"],
+    rehypePlugins: ["rehypeKatex", ["rehype-pretty-code", prettyCodeOptions]],
   },
 });
 const withNextIntl = createNextIntlPlugin();

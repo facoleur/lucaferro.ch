@@ -2,6 +2,16 @@
 
 @variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+.mdx-content .mdx-pre code span,
+.mdx-content figure[data-rehype-pretty-code-figure] pre code span {
+  color: var(--shiki-light);
+}
+
+[data-theme="dark"] .mdx-content .mdx-pre code span,
+[data-theme="dark"] .mdx-content figure[data-rehype-pretty-code-figure] pre code span {
+  color: var(--shiki-dark);
+}
+
 h1 {
   font-size: var(--text-3xl);
   font-weight: 500;

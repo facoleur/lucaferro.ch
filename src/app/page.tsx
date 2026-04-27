@@ -36,7 +36,7 @@ export default function Home() {
         <div className="space-y-24">
           <div className="">
             <h2 className="text-center text-5xl!">{t("rooted1")}</h2>
-            <h2 className="m-auto flex w-2/3 font-normal! text-center text-xl! text-slate-400">
+            <h2 className="m-auto flex w-2/3 text-center text-xl! font-normal! text-slate-400">
               {t("rooted2")}
             </h2>
           </div>

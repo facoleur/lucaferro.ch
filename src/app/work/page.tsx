@@ -43,7 +43,7 @@ export default async function Work({
   searchParams: { tech?: string };
 }) {
   const projects = allPosts.filter((post) => post._type === "project");
-  const tech = searchParams.tech;
+  const { tech } = await searchParams;
 
   return <ContentWithFilters projects={projects} tech={tech} />;
 }

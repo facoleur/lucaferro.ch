@@ -4,6 +4,50 @@ import "katex/dist/katex.min.css";
 import type { MDXComponents } from "mdx/types";
 import { BlockMath, InlineMath } from "react-katex";
 
+const joinClassName = (...values: Array<string | undefined>) =>
+  values.filter(Boolean).join(" ");
+
+export const mdxContentClassName = [
+  "mdx-content",
+  // "[&_figure[data-rehype-pretty-code-figure]]:my-7",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:my-0",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:rounded-md",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:border",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:border-slate-300/80",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:bg-slate-100/90",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:px-5",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:py-4",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:text-slate-800",
+  // "[&_figure[data-rehype-pretty-code-figure]_pre]:overflow-x-auto",
+  // "dark:[&_figure[data-rehype-pretty-code-figure]_pre]:border-slate-700/55",
+  // "dark:[&_figure[data-rehype-pretty-code-figure]_pre]:bg-slate-950/92",
+  // "dark:[&_figure[data-rehype-pretty-code-figure]_pre]:text-slate-100",
+  // "[&_[data-rehype-pretty-code-title]]:mt-7",
+  // "[&_[data-rehype-pretty-code-title]]:-mb-4",
+  // "[&_[data-rehype-pretty-code-title]]:rounded-t-md",
+  // "[&_[data-rehype-pretty-code-title]]:border",
+  // "[&_[data-rehype-pretty-code-title]]:border-b-0",
+  // "[&_[data-rehype-pretty-code-title]]:border-slate-300/80",
+  // "[&_[data-rehype-pretty-code-title]]:bg-slate-200/70",
+  // "[&_[data-rehype-pretty-code-title]]:px-4",
+  // "[&_[data-rehype-pretty-code-title]]:py-3",
+  // "[&_[data-rehype-pretty-code-title]]:text-sm",
+  // "[&_[data-rehype-pretty-code-title]]:text-slate-700",
+  // "dark:[&_[data-rehype-pretty-code-title]]:border-slate-700/55",
+  // "dark:[&_[data-rehype-pretty-code-title]]:bg-slate-900/82",
+  // "dark:[&_[data-rehype-pretty-code-title]]:text-slate-200",
+  // "[&_[data-rehype-pretty-code-title]+pre]:rounded-t-none",
+  // "[&_[data-line]]:mx-[-1rem]",
+  // "[&_[data-line]]:block",
+  // "[&_[data-line]]:px-4",
+  // "[&_[data-highlighted-line]]:border-l-2",
+  // "[&_[data-highlighted-line]]:border-sky-400",
+  // "[&_[data-highlighted-line]]:bg-sky-400/15",
+  // "[&_[data-highlighted-chars]]:rounded-sm",
+  // "[&_[data-highlighted-chars]]:bg-sky-300/20",
+  // "[&_[data-highlighted-chars]]:shadow-[0_0_0_0.2rem_rgba(125,211,252,0.2)]",
+].join(" ");
+
 export const meComponents: MDXComponents = {
   ul: (props) => <ul className="!m-0 !p-0" {...props} />,
   // eslint-disable-next-line
@@ -23,6 +67,24 @@ export const meComponents: MDXComponents = {
 };
 
 export const mdxComponents: MDXComponents = {
+  pre: (props) => (
+    <pre
+      className={joinClassName(
+        // "my-7 overflow-x-auto rounded-md border border-slate-300/80 bg-slate-100/90 px-5 py-4 text-slate-800 dark:border-slate-700/55 dark:bg-slate-950/92 dark:text-slate-100",
+        props.className,
+      )}
+      {...props}
+    />
+  ),
+  code: (props) => (
+    <code
+      className={joinClassName(
+          "rounded-lg bg-slate-100/60 p-5 my-6 text-sm text-slate-800 dark:bg-slate-900/50 dark:text-slate-100",
+        props.className,
+      )}
+      {...props}
+    />
+  ),
   figcaption: (props) => (
     <figcaption
       className="mb-6 text-center text-sm text-slate-400 italic dark:!text-slate-500 [&>p]:!text-inherit"

@@ -1,5 +1,7 @@
 import remarkCaption from "@/lib/remark";
 import { defineDocumentType, makeSource } from "contentlayer2/source-files";
+import { contentlayerPrettyCodeOptions } from "./mdx-code.config.mjs";
+import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
@@ -32,7 +34,7 @@ export default makeSource({
   contentDirPath: "content",
   documentTypes: [Post],
   mdx: {
-    rehypePlugins: [rehypeSlug],
+    rehypePlugins: [rehypeSlug, [rehypePrettyCode, contentlayerPrettyCodeOptions]],
     remarkPlugins: [remarkDirective, remarkGfm, remarkCaption],
   },
 });

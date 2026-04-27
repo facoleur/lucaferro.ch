@@ -1,0 +1,284 @@
+---
+title: "Concord, une app Discord minimaliste"
+date: "2026-01-30"
+snippet: "Une app inspirée de Discord, construite à 42, centrée sur l’architecture frontend, la réflexion produit et des patterns d’interface clairs."
+featured: "/assets/concord/thumbnail.png"
+_type: project
+technologies: [TypeScript, React]
+---
+
+
+![](/assets/concord/concord.png)
+
+
+Concord était mon projet de fin d’études à 42. Nous étions une équipe de 4. Nous avons construit une app minimaliste inspirée de Discord avec des serveurs, des salons, des messages privés, des salons vocaux, des demandes d’amis et des mises à jour en temps réel.
+
+J’ai pris en charge le frontend et la direction produit. Mon objectif était simple : rendre une interface dense rapide, lisible et prévisible.
+
+## Ce sur quoi je me suis concentré
+
+Le défi était d’atteindre une parité de fonctionnalités et de layout avec Discord. Intégrer le backend et le système d’authentification qui n’avaient pas été construits par moi était un défi. Garder tout en temps réel, pouvoir ajouter ou modifier des fonctionnalités temps réel, et rester propre, scalable et compréhensible pour d’autres développeurs était aussi un défi.
+
+Le travail frontend portait principalement sur :
+
+- garder un accès à l’API cohérent et modulaire avec une couche API unique et des hooks
+- faire évoluer la structure de routing avec le produit
+- rendre tout temps réel : présence, messages, voix, mais aussi toutes les opérations CRUD : mises à jour des serveurs, mises à jour des salons, demandes d’amis, etc.
+- concevoir des composants qui restent légers dans une interface complexe
+
+## Une couche API unique
+
+J’ai commencé par un petit fetcher qui envoie toujours les credentials et centralise la logique de requête.
+
+```ts
+async function fetcher<T>(
+  endpoint: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const { headers, body, ...rest } = options;
+
+  const res = await fetch(`${BASE_URL}${endpoint}`, {
+    credentials: "include",
+    headers: {
+      ...(body && { "Content-Type": "application/json" }),
+      ...headers,
+    },
+    ...(body && { body }),
+    ...rest,
+  });
+
+  return res.json();
+}
+```
+
+Ensuite, j’ai défini des services par domaine : serveurs, salons, DMs, utilisateurs et amis.
+
+```ts
+export const api = {
+  get: <T>(url: string, opts?: RequestInit) =>
+    fetcher<T>(url, { method: "GET", ...opts }),
+  post: <T>(url: string, body: unknown, opts?: RequestInit) =>
+    fetcher<T>(url, { method: "POST", body: JSON.stringify(body), ...opts }),
+  put: <T>(url: string, body: unknown, opts?: RequestInit) =>
+    fetcher<T>(url, { method: "PUT", body: JSON.stringify(body), ...opts }),
+  patch: <T>(url: string, body: unknown, opts?: RequestInit) =>
+    fetcher<T>(url, { method: "PATCH", body: JSON.stringify(body), ...opts }),
+  delete: <T>(url: string, opts?: RequestInit) =>
+    fetcher<T>(url, { method: "DELETE", ...opts }),
+};
+```
+
+Voici un exemple pour les endpoints liés aux amis :
+
+```ts
+export const friendQueries = {
+  list: () => api.get<Friend[]>(`/users/me/friends`),
+  detail: (friendId: string) =>
+    api.get<FriendProfile>(`/users/me/friends/${friendId}`),
+
+  pendingRequests: () => api.get<FriendRequest[]>(`/requests`),
+  sendRequest: (targetUsername: string) =>
+    api.post<void>(`/users/me/friends`, { targetUsername }),
+
+  listSentRequests: () => api.get<FriendRequest[]>(`/users/me/requestsSent`),
+  listReceivedRequests: () =>
+    api.get<FriendRequest[]>(`/users/me/requestsReceived`),
+};
+```
+
+Cela gardait toute la logique des endpoints au même endroit et évitait de répéter les credentials et les headers partout dans l’app. Cela rendait aussi les mises à jour faciles si la logique API changeait. Il n’y avait pas besoin de modifier les hooks ou les composants ; seulement le service.
+
+## Des hooks plutôt que du fetching direct
+
+Les composants n’appelaient généralement pas les services directement. Je les ai encapsulés dans des hooks avec React Query afin que le loading, le caching et l’invalidation restent cohérents.
+
+J’ai utilisé React Query pour tout le data fetching, en profitant de ses mécanismes de cache, d’invalidation, ainsi que de ses états de chargement et d’erreur.
+
+J’ai créé un wrapper autour de `useMutation` pour toutes les interactions API qui modifient des données : `useMutationForm`.
+Il m’a permis de centraliser la validation de formulaire, la gestion des erreurs et la logique d’invalidation pour toutes les mutations. De cette façon, je peux passer à ce hook le schéma de validation, la fonction de mutation, les clés d’invalidation, les messages d’erreur et le callback `onSuccess`, et le hook s’occupe du reste. Il n’y a pas besoin de répéter la même logique pour chaque mutation.
+
+Par exemple, voici le hook pour renommer un salon :
+
+```ts
+function useRenameChannel(
+  channelId: string,
+  serverId: string,
+  { onSuccess }: { onSuccess?: () => void } = {},
+) {
+  const t = useTranslations("channel");
+
+  const schema = useMemo(
+    () => z.object({ name: z.string().min(1, t("validation.nameRequired")) }),
+    [t],
+  );
+
+  return useMutationForm({
+    schema,
+    mutationFn: ({ name }) => channelQueries.rename(channelId, { name }),
+    onSuccess,
+    invalidate: [queryKeys.channels.byServer(serverId)],
+    errorMessages: { 403: t("errors.rename.403") },
+  });
+}
+```
+
+Et ensuite la couche composant restait petite :
+
+```tsx
+function RenameChannelDialog() {
+	const {  submit, isPending, error } = useRenameChannel();
+
+	return (
+		<Dialog>
+			<form onSubmit={submit}>
+				{/* form fields */}
+			</form>
+			{error && <div>{error}</div>}
+			<Button type="submit" disabled={isPending}>Rename</Button>
+		</Dialog>
+	);
+}
+```
+
+Ce pattern rendait l’UI plus facile à raisonner, car la logique de données vivait déjà ailleurs.
+
+## Un routing qui correspond au produit
+
+Le routing de Next.js fonctionnait particulièrement bien pour ce projet. L’app affichait plusieurs panneaux à l’écran en même temps, donc les routes parallèles étaient utiles pour rendre indépendamment la sidebar, la vue principale et le panneau des membres.
+
+J’ai aussi utilisé des sidebars spécifiques aux routes :
+
+```tsx
+// @sidebar/[serverId]/page.tsx
+export default function ServerSidebar() {
+  const { serverId } = useParams<{ serverId: string }>();
+  const { data } = useServerDetail(serverId);
+
+  return <ServerSidebar server={data} />;
+}
+
+// @sidebar/me/page.tsx
+export default function MeSidebar() {
+  return <MeSidebar />;
+}
+```
+
+Cela permettait de faire évoluer le layout sans construire un grand arbre conditionnel unique.
+
+```tsx
+function Layout({ children, sidebar, members }: Props) {
+  return (
+    <div>
+			{/* @sidebar/page.tsx  */}
+      {sidebar}
+
+			{/* page.tsx  */}
+      {children}
+
+			{/* @members/page.tsx  */}
+      {members}
+    </div>
+  );
+}
+```
+
+
+## État local vs état serveur
+
+J’ai utilisé React Query pour les données serveur et Zustand pour l’état local orienté UI. La voix était l’exemple le plus clair : salon actif, participants, mute, deafen et volume devaient rester réactifs sans être liés au cycle de vie des requêtes.
+
+```ts
+type AudioStore = {
+  channel: ActiveVoiceChannel;
+  participants: VoiceParticipant[];
+  muted: boolean;
+  deaf: boolean;
+  volume: number;
+};
+```
+
+Puis le store lui-même :
+
+```ts
+const useAudioStore = create<AudioStore>((set, get) => ({
+  channel: null,
+  setChannel: (value) => {
+    return set({
+      channel: value,
+    });
+  },
+
+  participants: [],
+  setParticipants: (fn) =>
+    set((prev) => ({ participants: fn(prev.participants) })),
+
+  muted: false,
+  deaf: false,
+  volume: 1,
+
+  setMuted: (value) => set({ muted: value }),
+  setDeaf: (value) => set({ deaf: value }),
+  setVolume: (value) => set({ volume: value }),
+}));
+
+```
+
+Et enfin l’utilisation côté composant :
+
+```tsx
+function VoiceChannel() {
+  const {
+    channel,
+    setChannel,
+    participants,
+    setParticipants,
+    muted,
+    setMuted,
+    deaf,
+    setDeaf,
+    volume,
+    setVolume,
+  } = useAudioStore();
+
+  // ...
+}
+```
+
+Cette séparation gardait l’architecture claire : les données serveur d’un côté, l’état d’interaction de l’autre.
+
+## i18n (internationalisation)
+
+J’ai utilisé next-intl pour les traductions.
+Un défi avec l’i18n est que, par défaut, chaque clé vivrait dans `{locale}.json`.
+Mais je voulais une façon scalable d’organiser les traductions par feature, donc j’ai trouvé un script pour générer des namespaces à partir de la structure de fichiers. Cela m’a permis de créer des fichiers comme `{feature}.json` et d’importer seulement les clés pertinentes dans chaque composant.
+
+## Mises à jour en temps réel
+
+Comme l’app reposait fortement sur le chat et la voix, le temps réel était important. Les événements WebSocket étaient utilisés pour garder les messages, la présence et les mises à jour liées à la voix synchronisés sans forcer de rafraîchissements manuels constants.
+
+Nous avons utilisé socket.io pour l’implémentation WebSocket. Le client écoutait les événements de création, mise à jour et suppression de messages, ainsi que les changements de présence et les mises à jour des salons vocaux.
+
+## Direction visuelle
+
+Ce n’était pas un projet d’exploration UI/UX. Le but était de rester minimal, classique et facile à utiliser pendant que nous nous concentrions sur le comportement produit et l’architecture frontend.
+
+Le layout restait volontairement proche de Discord : une structure en plusieurs panneaux familière, très peu d’UI décorative, et une hiérarchie qui met le contenu en premier.
+
+Le système était volontairement simple :
+
+- palette gris clair
+- Rubik pour la typographie
+- arêtes nettes sans arrondis
+- bruit visuel minimal
+
+La stack était simple : Tailwind CSS, Shadcn et des composants réutilisables.
+
+## Pages statiques
+
+Pour les pages légales et le contenu statique simple, j’ai utilisé MDX afin que ces pages puissent être écrites comme du contenu tout en permettant d’embarquer des composants React quand c’était nécessaire.
+![](/assets/concord/concord_comps.png)
+![](/assets/concord/concord_modal.png)
+
+## Résultat
+
+Concord a été un bon test de ma manière de construire des produits : partir de la structure, réduire la répétition tôt, et garder le frontend compréhensible même quand l’app devient chargée.
