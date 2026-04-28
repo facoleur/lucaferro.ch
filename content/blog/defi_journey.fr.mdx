@@ -1,0 +1,103 @@
+---
+date: 2025-08-02
+_type: blog
+title: "+4 ans dans la DeFi : ce que j’ai appris sur le rendement, le risque et la réalité"
+snippet:
+featured: /assets/defi_journey/cover.png
+technologies: [Crypto, DeFi, Portfolio management]
+---
+
+Je suis dans la crypto depuis mi-2020 et vraiment plongé dans la DeFi depuis début 2021.
+J’ai commencé à construire mon propre portfolio fin 2021, en plein milieu de la folie du liquidity mining sur Polygon et Avalanche. Les rendements devenaient absurdes, 30 % et plus sur des stablecoins, sans même faire de loop. Ça ressemblait à de l’argent gratuit. Ce n’en était pas.
+
+Il ne m’a pas fallu longtemps pour comprendre que 99 % de ces tokens allaient finir à zéro. J’ai donc vendu toutes les récompenses de liquidity mining et déplacé mon attention vers les opportunités sur stablecoins, les setups delta-neutral et les stratégies d’arbitrage.
+
+## Monter en XP et décrocher mon premier job crypto
+
+J’ai décroché mon premier job crypto fin 2021 chez Swapbox, un projet d’ATM crypto décentralisé.
+J’adorais le concept, vraiment différent de tous les projets cashgrab de l’époque : un ATM serverless, non custodial, directement connecté aux DEX, permettant des swaps cash-to-crypto sans KYC et sans risque financier pour l’opérateur.
+
+J’ai rejoint l’équipe comme designer UI/UX et brand, puis j’ai évolué vers un rôle d’analyste pour aider l’équipe à mieux comprendre le paysage DeFi, surtout la liquidité sur les DEX, les stablecoins et les marchés cross-chain.
+
+Chez Swapbox, j’ai conçu un framework interne de risque stablecoin, qui nous aidait à classer et évaluer l’exposition aux stablecoins selon les différentes chaînes.
+
+Plus tard, j’ai rencontré Jonathan Levi en personne grâce à Swapbox, puis j’ai rejoint Mipasa. J’y ai construit des dashboards et rédigé des rapports sur des stratégies DeFi spécifiques, que j’implémentais moi-même.
+L’une d’elles suivait une position sDAI leveraged qui a généré plus de 20 % d’APR pendant des mois, avec uniquement une exposition DAI. J’y reviens plus bas.
+
+## La curiosité paie, littéralement
+
+Depuis 2021, je gère mon propre portfolio DeFi de manière consistante, même si je n’y consacre pas trop d’heures par semaine. J’ai reçu des airdrops, non pas en les farmant volontairement, mais simplement en étant curieux et en testant tout.
+Quelques exemples : Arbitrum, ZkSync, Maverick, Exactly, Wormhole, Contango, juste en utilisant les outils et en m’intéressant aux nouveaux primitives disponibles onchain.
+
+J’ai expérimenté l’arbitrage d’options entre les options onchain et Deribit. J’en ai même parlé ici :
+
+<PostCard url="/blog/option_arbitrage" />
+
+À mesure que mon portfolio grossissait, j’ai commencé à réfléchir davantage au hedging et à la manière de protéger mon upside. Cela m’a conduit à écrire un autre article sur ma façon de gérer le risque tout en gardant de l’exposition :
+
+<PostCard url="/blog/crypto_hedging" />
+
+## Quelques cas concrets de stratégies
+
+## Contango : loops à taux fixe contre taux variable
+
+L’une de mes expériences préférées a été d’automatiser une stratégie de loop sDAI-DAI sur Contango.
+L’idée était simple : emprunter du DAI à taux variable autour de 8 % et le déposer dans sDAI qui rapportait jusqu’à 15 %. Le spread était du profit pur.
+Le vrai défi, c’était l’exécution. La liquidité sur Gnosis Chain est faible, et bridge reste pénible. Mon contournement a été d’utiliser Monerium EURE, un stablecoin euro off-chain qui me permettait d’approvisionner du DAI directement sur Gnosis en 1:1, avec zéro frais. Le process de funding le plus fluide que j’ai eu.
+
+## Maverick : le reality check du market making
+
+J’ai aussi fourni de la liquidité sur Maverick, ce qui paraissait brillant sur le papier. En pratique, chaque rééquilibrage revenait à réaliser de l’impermanent loss en permanence. Avec la concentrated liquidity, les pertes s’accumulent vite. Même les outils d’automatisation LP comme Arakis ou Gamma ne suffisaient pas à rendre ça vraiment rentable par rapport au simple fait de conserver les actifs.
+Leçon retenue : le market making est un travail à plein temps, pas une stratégie de rendement passive.
+
+## Morpho Vaults : du lending plug-and-play
+
+J’ai testé les vaults Morpho gérés par Ionic. Des rendements au-dessus de 10 % d’APY paraissaient solides au départ, majoritairement adossés à du collatéral wETH et cbBTC. Mais une fois les incentives de Morpho ralenties, les rendements ont chuté rapidement. Un bon rappel que incentives ne veut pas dire durabilité.
+
+## Loops de rendement sur le staking ETH via Contango
+
+En 2024, j’ai utilisé Contango, encore eux, pour leverager ma position stETH-ETH avec un levier x10 et 0 frais. L’APR était vraiment absurde, plus de 20 % pour une position en ETH staké.
+
+## Whales Market : arbitrage d’airdrops avant le claim
+
+Pendant la folie des airdrops, Whales Market a émergé en permettant aux traders de vendre leurs allocations avant même que les tokens soient claimables.
+J’ai vu l’opportunité tout de suite : shorter le token avant le lancement, puis le racheter après le lancement et régler la position sur Whales Market.
+Ça a marché, mais c’était très risqué. Illiquidité, volatilité, slippage et explosion des frais de gas rendaient ça dangereux.
+
+## IPOR Protocol : le futur des taux onchain, ou pas
+
+Mention honorable à IPOR, que je n’ai en réalité jamais utilisé. Je pense toujours que les swaps de taux d’intérêt onchain sont une idée brillante, mais les spreads sont encore trop larges pour avoir du sens pour les traders. À mesure que les marchés du lending mûrissent et que les taux sur stablecoins se stabilisent, je m’attends à voir apparaître de meilleurs prix sur ces rate swaps.
+
+## Exactly Protocol : plus de 30 % de rendement sur des stablecoins
+
+À un moment, Exactly Protocol offrait plus de 30 % d’APY sur l’USDC grâce à leur saison de liquidity mining sur Optimism. J’ai pris l’opportunité, farmé le rendement, et oui, j’ai vendu l’airdrop immédiatement. Désolé les gars.
+
+## La plupart du temps
+
+Voilà pour mon usage le plus exotique de la DeFi. La plupart du temps, je reste quand même sur les choses grosses et ennuyeuses : hold, fonds placés sur Aave, ou simplement détention de LST.
+
+## Liste non exhaustive des outils que j’utilise
+
+Je viens de finir d’écrire cet article, et je me suis rendu compte que je n’avais même pas mentionné les outils que j’utilise pour trouver des opportunités, monitorer le risque ou investiguer une stratégie, donc voici une liste non exhaustive.
+
+### Analytics & stratégie
+
+- DefiLlama pour les données protocolaires
+- Dune Analytics pour monitorer des données précises sur les protocoles et onchain
+- l’API Coingecko pour récupérer les prix
+- Python, NumPy, Pandas et Matplotlib pour manipuler les données et faire du tracking
+- Nansen pour analyser les flux et les gros acteurs
+
+### Exécution & gestion de portfolio
+
+- le wallet Rabby pour réduire le risque de se faire scam
+- DefiLlama Swap pour trouver les meilleurs taux de swap onchain
+- Kraken comme CEX principal. UI propre, outils utiles, frais bas
+- Revoke.cash pour révoquer les approvals
+
+## Leçons retenues
+
+- La curiosité paie.
+- Le monitoring est essentiel.
+- La liquidité, le slippage et les spreads comptent.
+- Les hauts rendements se font arbitrer rapidement.
