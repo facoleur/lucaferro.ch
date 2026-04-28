@@ -1,0 +1,63 @@
+---
+title: "G5 : rendre hommage à un smart contract Solidity vieux de 10 ans"
+date: "2026-02-27"
+snippet: "Un ponzi vérifiable où le maximum que l’on peut perdre est 5 %"
+featured: "/assets/g50/g50.png"
+_type: project
+technologies: [TypeScript, React, Solidity]
+---
+
+Un ancien client m’a un jour envoyé ce lien : https://bitcointalk.org/index.php?topic=2118576.0
+
+C’était un membre de Bitcointalk qui partageait sa dernière création : G5, un smart contract Solidity qui implémente un token avec deux prix définis par le contrat : un floor price et un ceiling price. On achète au ceiling et on revend au floor. Le floor monte à mesure que les gens déposent, et le ceiling est toujours 5 % plus haut que le floor. On ne peut perdre que 5 % de son investissement, mais on peut gagner beaucoup plus si on arrive tôt.
+
+J’ai décidé de remettre ce contrat au goût du jour : le réécrire en Solidity moderne, utiliser les bibliothèques OpenZeppelin, et construire un frontend pour interagir avec lui.
+
+G50 est né.
+
+![](/assets/g50/g5_1.png)
+
+## Pourquoi je l’ai fait
+
+Je voulais enfin toucher à Solidity pour de vrai. Jusqu’ici, je lisais surtout des contrats et je construisais des frontends autour. C’était une bonne excuse pour reprendre une vieille idée, réécrire le contrat proprement, et construire le produit autour.
+
+Je l’ai fait en 2 soirées.
+
+## Ce que fait l’app
+
+L’app a 3 grandes parties :
+
+#### Contract stats
+
+Des stats de base comme l’ETH dans le contrat, le floor price, le ceiling price, l’historique des prix et un simulateur de bonding curve.
+
+#### Trading panel
+
+Une interface simple pour acheter et vendre des tokens, avec le détail de votre position une fois connecté.
+
+#### Analytics
+
+La liste des holders, la distribution des holders, la série temporelle du solde ETH du contrat, etc.
+
+![](/assets/g50/g5_2.png)
+
+## Frontend & UI
+
+Stack frontend : Next.js, React, TypeScript, wagmi, viem, RainbowKit, Recharts, TanStack Table.
+
+Côté frontend, l’objectif était de rendre les données du contrat lisibles et compréhensibles. Les mécaniques du contrat sont inhabituelles, donc l’interface devait expliquer le floor price, le ceiling price et le spread sans devenir académique.
+
+L’UI est construite autour de trois choses :
+
+- une lecture rapide de l’état actuel du contrat
+- un panneau de trading qui rend l’achat et la vente évidents
+- des analytics qui aident à comprendre la distribution des holders et la croissance du contrat dans le temps
+
+L’app n’est pas déployée.
+
+## Ce qui a changé dans le nouveau contrat
+
+- s’appuyer sur les libs OpenZeppelin. Moins de code, plus de sécurité.
+  Solidity 0.8 intègre déjà la protection contre les overflows, donc pas besoin de SafeMath.
+- observabilité : G5 émet des événements `Mint`, `Burn` et `Transfer`, mais ne dit rien quand le floor et le ceiling sont mis à jour, alors que c’est sans doute le changement d’état le plus intéressant du contrat. G50 émet `PriceUpdate(newFloor, newCeiling, blockNumber)` à chaque refresh et expose des vues `buyPrice()` et `sellPrice()`, donc les frontends et les outils d’analytics n’ont pas besoin d’aller lire le storage.
+- prix par ETH : G5 démarre à `1 ether / 10000 / 1e8`, soit environ 10 000 tokens par ETH. G50 démarre à `1 ether / 1e8`, soit 1 token par ETH. Plus intuitif.
