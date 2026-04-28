@@ -2,7 +2,6 @@ import { LocaleToggle } from "@/components/LocaleToggle";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTranslations } from "next-intl";
-import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 import Link from "next/link";
 
 type NavLink = {
@@ -11,7 +10,7 @@ type NavLink = {
   external?: boolean;
 };
 
-export const Navbar = ({ headers }: { headers: ReadonlyHeaders }) => {
+export const Navbar = () => {
   const t = useTranslations("nav");
 
   const nav: NavLink[] = [
@@ -32,9 +31,9 @@ export const Navbar = ({ headers }: { headers: ReadonlyHeaders }) => {
 
   return (
     <header>
-      <nav className="mx-auto grid w-full grid-cols-3 items-center p-4 px-0 md:px-4">
+      <nav className="mx-auto mb-8 grid w-full grid-cols-3 items-center p-4 px-0 md:px-4">
         <Link
-          className="w-fit py-2 !text-center !text-sm font-medium transition-all duration-75 hover:translate-y-1"
+          className="w-fit py-2 text-center! text-sm! font-medium transition-all duration-75 hover:translate-y-1"
           href="/"
         >
           Luca Ferro

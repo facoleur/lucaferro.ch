@@ -7,9 +7,7 @@ _type: project
 technologies: [TypeScript, React]
 ---
 
-
 ![](/assets/concord/concord.png)
-
 
 Concord était mon projet de fin d’études à 42. Nous étions une équipe de 4. Nous avons construit une app minimaliste inspirée de Discord avec des serveurs, des salons, des messages privés, des salons vocaux, des demandes d’amis et des mises à jour en temps réel.
 
@@ -126,17 +124,17 @@ Et ensuite la couche composant restait petite :
 
 ```tsx
 function RenameChannelDialog() {
-	const {  submit, isPending, error } = useRenameChannel();
+  const { submit, isPending, error } = useRenameChannel();
 
-	return (
-		<Dialog>
-			<form onSubmit={submit}>
-				{/* form fields */}
-			</form>
-			{error && <div>{error}</div>}
-			<Button type="submit" disabled={isPending}>Rename</Button>
-		</Dialog>
-	);
+  return (
+    <Dialog>
+      <form onSubmit={submit}>{/* form fields */}</form>
+      {error && <div>{error}</div>}
+      <Button type="submit" disabled={isPending}>
+        Rename
+      </Button>
+    </Dialog>
+  );
 }
 ```
 
@@ -169,19 +167,18 @@ Cela permettait de faire évoluer le layout sans construire un grand arbre condi
 function Layout({ children, sidebar, members }: Props) {
   return (
     <div>
-			{/* @sidebar/page.tsx  */}
+      {/* @sidebar/page.tsx  */}
       {sidebar}
 
-			{/* page.tsx  */}
+      {/* page.tsx  */}
       {children}
 
-			{/* @members/page.tsx  */}
+      {/* @members/page.tsx  */}
       {members}
     </div>
   );
 }
 ```
-
 
 ## État local vs état serveur
 
@@ -220,7 +217,6 @@ const useAudioStore = create<AudioStore>((set, get) => ({
   setDeaf: (value) => set({ deaf: value }),
   setVolume: (value) => set({ volume: value }),
 }));
-
 ```
 
 Et enfin l’utilisation côté composant :

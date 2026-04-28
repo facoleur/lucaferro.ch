@@ -99,8 +99,8 @@ export const mdxComponents: MDXComponents = {
   ),
   // Tables
   table: (props) => (
-    <div className="my-6 w-[calc(100vw-2rem)] overflow-x-auto">
-      <div className="inline-block min-w-full align-middle">
+    <div className="my-6 w-[calc(100vw-2rem)] max-w-full overflow-x-auto">
+      <div className="align-middle">
         <table
           className="border-collapse text-sm"
           style={{ minWidth: "600px" }} // <-- pick a sensible min width
@@ -171,7 +171,10 @@ export const mdxComponents: MDXComponents = {
     />
   ),
   strong: (props) => (
-    <strong className="font-semibold text-slate-700 dark:text-slate-200" {...props} />
+    <strong
+      className="font-semibold text-slate-700 dark:text-slate-200"
+      {...props}
+    />
   ),
   // eslint-disable-next-line
   img: (props) => <img className="mt-8 rounded-lg" {...props} />,

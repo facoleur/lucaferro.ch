@@ -4,7 +4,6 @@ import { Providers } from "@/components/QueryLayout";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { Rubik } from "next/font/google";
-import { headers } from "next/headers";
 import "./globals.css";
 
 // const inter = Inter({
@@ -42,8 +41,8 @@ export default async function RootLayout({
     >
       <body className={`${inter.className} antialiased`}>
         <Providers locale={locale}>
-          <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 md:px-0">
-            <Navbar headers={await headers()} />
+          <div className="mx-auto min-h-screen max-w-7xl gap-12 px-4 md:px-0">
+            <Navbar />
             {children}
             <Footer />
           </div>

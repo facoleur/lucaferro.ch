@@ -89,10 +89,12 @@ button {
 
 html,
 body {
-  overflow: auto; /* allow scrolling */
+  overflow: visible; /* allow scrolling */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and old Edge */
 }
+
+
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {

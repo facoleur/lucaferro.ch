@@ -7,9 +7,7 @@ _type: project
 technologies: [TypeScript, React]
 ---
 
-
 ![](/assets/concord/concord.png)
-
 
 Concord was my final project at 42. We were a team of 4. We built a minimal Discord-inspired app with servers, channels, direct messages, voice rooms, friend requests, and realtime updates.
 
@@ -17,7 +15,7 @@ I took ownership of the frontend and product direction. My goal was simple: make
 
 ## What I focused on
 
-The challenge was feature and layout parity with Discord. Integrating the backend and authentication system that were not built by me was a challenge. Keeping everything realtime, being able to add or change realtime features, and staying clean, scalable, and understandable by other developers was also a challenge.
+Built to match Discord's feature set and layout, with seamless integration of a pre-existing backend and auth system. The main technical focus was designing a real-time architecture flexible enough to support new features without sacrificing code clarity or scalability.
 
 The frontend work was mainly about:
 
@@ -126,17 +124,17 @@ And then the component layer stayed small:
 
 ```tsx
 function RenameChannelDialog() {
-	const {  submit, isPending, error } = useRenameChannel();
+  const { submit, isPending, error } = useRenameChannel();
 
-	return (
-		<Dialog>
-			<form onSubmit={submit}>
-				{/* form fields */}
-			</form>
-			{error && <div>{error}</div>}
-			<Button type="submit" disabled={isPending}>Rename</Button>
-		</Dialog>
-	);
+  return (
+    <Dialog>
+      <form onSubmit={submit}>{/* form fields */}</form>
+      {error && <div>{error}</div>}
+      <Button type="submit" disabled={isPending}>
+        Rename
+      </Button>
+    </Dialog>
+  );
 }
 ```
 
@@ -169,19 +167,18 @@ That made the layout easier to scale without building one large conditional tree
 function Layout({ children, sidebar, members }: Props) {
   return (
     <div>
-			{/* @sidebar/page.tsx  */}
+      {/* @sidebar/page.tsx  */}
       {sidebar}
 
-			{/* page.tsx  */}
+      {/* page.tsx  */}
       {children}
 
-			{/* @members/page.tsx  */}
+      {/* @members/page.tsx  */}
       {members}
     </div>
   );
 }
 ```
-
 
 ## Local state vs server state
 
@@ -220,7 +217,6 @@ const useAudioStore = create<AudioStore>((set, get) => ({
   setDeaf: (value) => set({ deaf: value }),
   setVolume: (value) => set({ volume: value }),
 }));
-
 ```
 
 And finally the component usage:

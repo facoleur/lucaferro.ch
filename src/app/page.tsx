@@ -10,7 +10,14 @@ export default function Home() {
 
   const locale = useLocale();
 
-  const featured = ["swapbox-dapp", "athena", "mipasa", "themis", "coaching"];
+  const featured = [
+    "concord",
+    "swapbox-dapp",
+    "athena",
+    "mipasa",
+    "themis",
+    "coaching",
+  ];
 
   const featuredProjects = allPosts.filter(
     (post) =>

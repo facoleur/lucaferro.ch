@@ -3,16 +3,22 @@ import { PostToc } from "@/components/PostTOC";
 import { Post } from "contentlayer/generated";
 import { useLocale } from "next-intl";
 
-export const Article = ({ post }: { post: Post }) => {
+export const Article = ({
+  post,
+  children,
+}: {
+  post: Post;
+  children?: React.ReactNode;
+}) => {
   const locale = useLocale();
 
   return (
-    <div className="grid grid-cols-[0fr_1fr_0fr] gap-0 sm:grid-cols-[1fr_2fr_1fr] sm:gap-12">
-      <div className="invisible w-0 sm:visible sm:w-fit">
-        <div className="sticky top-0 left-0 h-screen pt-4">
+    <div className="grid grid-cols-1 gap-0 sm:grid-cols-[1fr_2fr_1fr] sm:gap-12">
+      <aside className="hidden sm:block">
+        <div className="sticky top-4 w-fit pt-4">
           <PostToc code={post.body.raw} />
         </div>
-      </div>
+      </aside>
       <article className="mx-auto max-w-2xl pt-4">
         <div className="flex flex-col gap-2 !text-sm">
           <div className="flex flex-row items-center justify-between gap-2">
@@ -38,6 +44,7 @@ export const Article = ({ post }: { post: Post }) => {
           <h1 className="mt-6 mb-12">{post.title}</h1>
         </div>
         <MDXRenderer content={post.body.code} />
+        {children}
       </article>
     </div>
   );
