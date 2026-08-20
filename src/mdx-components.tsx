@@ -1,4 +1,7 @@
 import LottiePlayer from "@/components/Lottie";
+import LocdocArch from "@/components/LocdocArch";
+import LocdocCICD from "@/components/LocdocCICD";
+import OptionArbArch from "@/components/OptionArbArch";
 import PostCard from "@/components/PostCard";
 import "katex/dist/katex.min.css";
 import type { MDXComponents } from "mdx/types";
@@ -180,6 +183,9 @@ export const mdxComponents: MDXComponents = {
   img: (props) => <img className="mt-8 rounded-lg" {...props} />,
   PostCard,
   LottiePlayer,
+  LocdocArch,
+  LocdocCICD,
+  OptionArbArch,
   BlockMath: (props) => (
     <div className="my-6">
       <BlockMath {...props} />

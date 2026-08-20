@@ -1,0 +1,122 @@
+---
+title: "Locdoc: sélection de locataires pour les régies immobilières suisses"
+date: "2026-06-01"
+snippet: "Un SaaS pour les agences immobilières: extraction IA des dossiers, scoring automatique, et workflow complet de sélection des candidats."
+featured: "/assets/locdoc/cover.png"
+_type: project
+technologies:
+  [TanStack Start, React, FastAPI, Python, PostgreSQL, Stripe, Claude]
+---
+
+Louer un appartement en Suisse est un exercice administratif. Les régies reçoivent des piles de dossiers dans des formats disparates, lisent les fiches de salaire à la main, relancent les candidats pour des documents manquants, et prennent des décisions avec des données incomplètes. Locdoc gère l'extraction, le scoring et le workflow de sélection pour que les régies puissent se concentrer sur la décision elle-même.
+
+![Tableau de bord régie Locdoc](/assets/locdoc/image.png)
+
+## L'approche
+
+J'ai livré un MVP rapidement. Pas parfait, mais réel: un upload qui fonctionne, une extraction Claude, un résultat scoré. Ensuite j'ai parlé aux régies.
+
+Cette étape compte. Il est facile de surconcevoir une fonctionnalité dont personne n'a besoin, ou d'optimiser un score que personne ne regarde vraiment. Parler au marché en premier m'a permis de savoir ce qui comptait avant d'y passer du temps.
+
+Le premier client payant est arrivé avant que le produit soit terminé. Ça force une priorisation utile: qu'est-ce qu'une vraie régie a besoin pour commencer à utiliser ça aujourd'hui. Depuis, le produit a évolué sur la base de ce feedback. Facturation, emails de notification, gestion des listes d'attente, templates d'email personnalisables. Chaque fonctionnalité vient d'une vraie conversation, pas d'une supposition.
+
+## Comment ça fonctionne
+
+Une régie crée une annonce et obtient un lien d'upload public. Les candidats ouvrent le lien et soumettent leurs documents. Pas de compte requis de leur côté. Le backend traite chaque fichier avec Claude vision, extrait les données structurées, score le dossier, et le rend disponible dans le tableau de bord de la régie.
+
+La régie voit la liste des candidats scorés pour chaque annonce. Elle peut trier par score, lire les données extraites complètes, et faire avancer les candidats dans un workflow de sélection: `retenu`, `en_attente` (avec un rang dans la liste d'attente), `refuse`, ou `desiste`. Au moment de la décision, elle envoie un email de notification depuis l'app, avec un template pré-rempli qu'elle peut modifier avant d'envoyer.
+
+Le statut `desiste` est irréversible, appliqué par le backend avec un 409 sur toute tentative de changement ultérieur.
+
+```python
+if candidate.status == "desiste":
+    raise HTTPException(status_code=409)
+```
+
+## Architecture
+
+<LocdocArch />
+
+Trois règles appliquées sur toute la codebase. Les routes valident l'input, appellent un service, retournent: pas de logique métier. Toutes les lectures et écritures passent par les repositories, où vivent les vérifications de propriété. Les modules de traitement sont entièrement isolés: pas d'accès base de données, pas d'imports FastAPI. Ils reçoivent des bytes, retournent des données structurées.
+
+## Pipeline d'extraction IA
+
+```
+bytes du fichier + mime_type
+  → extractor.extract_data()   # Claude vision, un appel par fichier
+  → scorer.score()             # fonction pure
+```
+
+Chaque fichier uploadé passe par l'API vision de Claude. L'extracteur récupère des champs structurés: nom, revenu mensuel, type de contrat, employeur, historique de poursuites. Le résultat alimente le scorer. L'ensemble du pipeline tourne comme une `BackgroundTask` FastAPI, donc la réponse à l'upload est immédiate.
+
+```python
+background_tasks.add_task(process_dossier, dossier_id)
+return {"id": dossier_id}
+```
+
+Machine à états du dossier: `pending → processing → ready → done`, ou `error` si l'extraction échoue.
+
+Règles de scoring:
+
+| Condition                           | Effet               |
+| ----------------------------------- | ------------------- |
+| Ratio loyer/salaire inférieur à 3,0 | Score −40, signalé  |
+| Poursuite active                    | Score −50, signalé  |
+| CDD ou indépendant                  | Score −10, signalé  |
+| Champs critiques manquants          | Score plafonné à 40 |
+
+La régie voit un score numérique et une liste de signalements. Elle peut toujours lire le dossier complet, mais le score lui donne un point de départ quand elle a 30 candidatures.
+
+## Frontend
+
+TanStack Start avec SSR, TanStack Router file-based, TanStack Query, Tailwind v4, react-hook-form, Zod.
+
+Les fonctions API métier vivent dans `src/api/<domain>.ts`: pas de React, pas de hooks. Les hooks React Query les encapsulent dans `src/hooks/use-<domain>.ts`. Les query keys sont centralisées et jamais inlinées. La query de session a `staleTime: Infinity` et est peuplée par le SSR au chargement. Après un login, le code supprime la session du cache et navigue: le `beforeLoad` suivant fetche la session fraîche depuis le serveur, sans que la réponse du login ne peuple jamais le cache directement.
+
+```ts
+queryClient.removeQueries({ queryKey: sessionKeys.current() })
+navigate({ to: "/dashboard" })
+```
+
+Le backend expose un schéma OpenAPI. `generate-api-types` regénère `openapi.gen.ts` depuis le backend en cours d'exécution. La CI échoue si le fichier commité diffère. Les types frontend et les schémas backend ne peuvent pas dériver silencieusement.
+
+## Authentification
+
+Email/mot de passe: inscription, vérification email (token à usage unique, TTL 24h, haché SHA-256 en base de données), connexion. Google OAuth est aussi supporté: le backend vérifie le token Google ID, crée ou lie le compte, pose le cookie.
+
+JWT HS256, TTL 60 minutes, cookie httpOnly. En production, frontend et backend sont sur des sous-domaines différents de `locdoc.ch`. `COOKIE_DOMAIN=locdoc.ch` doit être défini sur le cookie, sinon chaque rechargement de page et chaque redirection Stripe déconnecte l'utilisateur. `SameSite=Lax` permet les navigations cross-site de premier niveau comme les redirections Stripe sans affaiblir la protection cross-origin.
+
+## Facturation Stripe
+
+Deux plans: gratuit (une annonce) et pro (illimité). La dépendance FastAPI `require_pro` protège toutes les routes qui nécessitent le plan payant.
+
+```python
+async def create_listing(agency = Depends(require_pro)):
+```
+
+Le webhook gère le cycle de vie complet: paiement réussi, mises à jour d'abonnement, résiliation, factures impayées. Les abonnements `past_due` comptent comme actifs aux côtés de `active` et `trialing`. Un paiement temporairement échoué ne verrouille pas immédiatement l'accès d'une régie.
+
+```python
+ACTIVE_STATUSES = {"active", "trialing", "past_due"}
+```
+
+## CI/CD
+
+<LocdocCICD />
+
+**Pipeline PR**: détection de changements par chemin. Si seul `frontend/**` a changé, le job backend est ignoré et inversement. Job backend: `ruff` format et lint, `pytest` contre SQLite in-memory. Job frontend: vérification TypeScript, lint, Vitest, build complet. Un job dédié aux contrats regénère `openapi.gen.ts` et échoue avec `git diff --exit-code` si le fichier commité diffère.
+
+**Pipeline release**: déclenché par des tags `v*.*.*`.
+
+1. Exécution complète de la CI.
+2. Images Docker backend et frontend construites en parallèle et poussées sur GHCR. Les variables d'env frontend sont intégrées dans l'image à cette étape.
+3. Porte d'approbation manuelle via un environnement GitHub `production`. Rien ne touche le VPS tant qu'un reviewer n'a pas approuvé.
+4. Déploiement SSH: écrit `.env` depuis les secrets GitHub, pull les nouvelles images, démarre `db` en premier, attend `pg_isready`, exécute `alembic upgrade head`, puis redémarre backend et frontend avec `--no-deps`. Anciennes images purgées.
+5. Smoke test contre `https://api.locdoc.ch/health`.
+6. Release GitHub avec des notes auto-générées depuis l'historique des commits.
+
+Pas d'environnement de staging. La porte d'approbation manuelle est l'unique point de contrôle entre un run CI passant et la production.
+
+## Stack
+
+FastAPI, Python 3.11+, SQLAlchemy, Alembic, PostgreSQL, Claude/Anthropic, Stripe, Resend. TanStack Start, TanStack Router, TanStack Query, React, TypeScript, Tailwind v4, shadcn/ui, react-hook-form, Zod. Docker Compose sur un VPS unique, GitHub Actions pour la CI et le déploiement.

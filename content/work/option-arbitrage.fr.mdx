@@ -1,0 +1,94 @@
+---
+title: "Bot d'arbitrage d'options"
+date: "2026-07-07"
+snippet: "Détecter quand la même option crypto est mal pricée sur deux exchanges, acheter la moins chère, vendre la plus chère."
+featured: "/assets/option-arbitrage/cover.png"
+_type: project
+technologies:
+  [Python, FastAPI, React, TypeScript, PostgreSQL, asyncio, WebSocket]
+---
+
+Les marchés d'options crypto sont fragmentés. Deribit, Derive et Aevo listent les mêmes instruments mais leurs carnets d'ordres ne sont pas mécaniquement liés. Un `BTC-20251025-70000-C` peut se vendre à 0,025 BTC sur Deribit et 0,028 BTC sur Derive au même moment. Net de frais, cet écart est de l'argent gratuit si on est assez rapide.
+
+Ce bot détecte ces différences de prix en temps réel et exécute les deux jambes simultanément : acheter le côté bon marché, vendre le côté cher, avant que l'écart ne disparaisse.
+
+La stratégie est non directionnelle. Les deux jambes se hedgent mutuellement. Les vrais risques sont ailleurs : latence d'exécution, liquidité qui s'évapore entre la détection et le placement, et les mécaniques de settlement on-chain sur Derive.
+
+![Page des trades option arbitrage](/assets/option-arbitrage/trades.png)
+
+## La formule
+
+```
+spread_brut%  = (bid_A - ask_B) / ask_B × 100
+frais%        = (taker_rate_A + taker_rate_B) × 100
+spread_net%   = spread_brut% - frais%
+APR           = (spread_net% / jours_avant_expiry) × 365
+```
+
+L'APR ramène chaque opportunité à une base annualisée, comparable à un rendement obligataire. C'est le filtre principal. Un spread de 0,3 % sur une option qui expire demain est bien plus intéressant que le même spread sur une option à trois mois.
+
+## Architecture
+
+<OptionArbArch />
+
+Le screener et l'executor sont séparés délibérément. Le screener détecte. L'executor re-valide sur des données fraîches avant de placer quoi que ce soit. Le screener tourne toutes les 500ms, l'executor toutes les 200ms. Tout tourne en Python asynchrone avec asyncio.
+
+L'executor tourne dans son propre container Docker, isolé du screener. Un crash de l'alerter ou du refresh de metadata ne peut pas interrompre une exécution en cours. Redémarrer l'executor ne coupe pas les connexions WebSocket actives.
+
+## Défis techniques
+
+### Normalisation des prix entre exchanges
+
+Deribit cote les contrats inverse en BTC, pas en USD. Un `bid_price: 0.025` signifie 0,025 BTC, pas 0,025 $. À 70 000 $ le BTC, ça fait 1 750 $. Derive cote tout en USD.
+
+Si on compare ces prix directement, le screener détecte un spread fantôme qui bouge avec le spot BTC. La solution : l'adaptateur Deribit multiplie chaque prix par `underlying_price` dès la réception, aussi bien en REST qu'en WebSocket. Tout ce qui sort de l'adaptateur est en USD. Le comparateur ne voit jamais de prix en fraction de sous-jacent.
+
+### Le rate-limiter à deux files
+
+Chaque exchange a un budget de requêtes par seconde. Au début, un seul limiteur pour tout le monde. Les rafales de refresh de metadata et de snapshots du carnet consumaient tous les slots disponibles, et l'executor devait attendre son tour. 200 à 300 ms d'attente, c'est suffisant pour rater une opportunité.
+
+La solution : deux files dans le client HTTP. Le quota total est divisé en `normal` (screener, metadata) et `priority` (executor). L'executor passe toujours `priority=True`. Même sous charge maximale du screener, il garde 5 slots réservés par seconde que rien d'autre ne peut consommer.
+
+### La machine à états de l'executor
+
+L'executor vérifie quatre kill-switches avant chaque exécution : un fichier flag `EXECUTOR_DISABLED`, un plafond de positions ouvertes, une limite de perte journalière, et un cap de notionnel par trade. Si l'un déclenche, l'opportunité est rejetée avec la raison enregistrée.
+
+Une fois les kill-switches passés, l'executor refetch les deux carnets L2 via REST (timeout 500 ms), recalcule le spread sur des données réelles et fraîches, puis calcule la taille optimale en walkant le carnet jusqu'à ce que l'APR passe sous le seuil minimum. C'est seulement après cette re-vérification qu'il place les ordres.
+
+### Les fills partiels
+
+Le risque opérationnel le plus sérieux : une jambe est remplie, l'autre est rejetée parce que la liquidité a disparu entre le refetch L2 et le placement. On se retrouve alors long d'une option sans hedge.
+
+Si une seule jambe est remplie, l'executor place immédiatement un ordre de market-out sur la jambe orpheline : vente au mid ± slippage en IOC. Si ça réussit, le trade se termine en `HEDGED` avec une perte contrôlée. Si ça échoue aussi, le trade passe en `STUCK` : une alerte Telegram se déclenche, la position compte dans le plafond de positions ouvertes, et une intervention manuelle est requise.
+
+Chaque transition de statut est persistée en base avant le prochain `await`. Si le container crashe en plein milieu d'une exécution, l'état en base est cohérent.
+
+## Normalisation des noms d'instruments
+
+Deribit nomme ses options `BTC-25OCT25-30000-C`. Derive utilise `BTC-20251025-30000-C`. Sans normalisation, le comparateur ne peut pas matcher les instruments entre exchanges.
+
+`exchanges/naming.py` convertit le nom natif de chaque exchange en format canonique : `{UNDERLYING}-{YYYYMMDD}-{STRIKE}-{C|P}`. Le matching se fait uniquement sur ce nom normalisé. Si deux instruments le partagent, ce sont les mêmes options, peu importe ce que chaque exchange les appelle.
+
+## Frontend
+
+![Page du carnet d'ordres](/assets/option-arbitrage/book.png)
+
+7 pages de monitoring construites avec Vite, React 19, TypeScript, TanStack Query et Tailwind CSS. Toutes les données passent par la couche REST FastAPI : rien ne touche Postgres directement depuis le navigateur.
+
+| Page          | Contenu                                                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opportunities | Tableau principal. Instrument, DTE, route, capital d'achat, prime reçue à la vente, frais, profit net, spread %, APR %. Colonnes triables, scroll horizontal, colonne instrument sticky. |
+| Book          | Carnet d'ordres live par exchange.                                                                                                                                                       |
+| Trades        | Historique des trades avec filtres par mode et statut.                                                                                                                                   |
+| History       | Toutes les opportunités détectées dans le temps.                                                                                                                                         |
+| Positions     | Balance par exchange, positions ouvertes, statut des connexions WebSocket.                                                                                                               |
+| Executor      | État des kill-switches, log des alertes récentes, boutons Kill/Resume avec confirmation modale.                                                                                          |
+| Funding       | Données de funding rates.                                                                                                                                                                |
+
+Le frontend utilise `refetchInterval: 5000` pour le polling de base et un hook `useSSE` pour les mises à jour temps réel sur les événements critiques. Le backend publie 10 types d'événements sur un bus asyncio en fan-out : `opportunity_detected`, `trade_filled`, `trade_stuck`, `kill_switch_tripped`, et d'autres. Chaque client SSE reçoit sa propre queue.
+
+## Stack
+
+Python, asyncio, FastAPI, SQLModel, PostgreSQL, Alembic, React, TypeScript, TanStack Query, Tailwind CSS, Docker Compose. Caddy gère le TLS et le reverse proxy devant nginx (frontend) et FastAPI (API).
+
+Le mode paper trading est identique au live : la seule différence est l'adaptateur d'exchange injecté. `MockExchange` simule les fills via un modèle de slippage qui walke le carnet L2, applique un bruit gaussien et respecte les prix limite. L'executor, le screener et le comparateur tournent avec exactement le même code dans les deux modes.

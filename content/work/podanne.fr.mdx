@@ -1,0 +1,50 @@
+---
+title: "podanne.ch : un site pour un cabinet de podologie"
+date: "2025-06-15"
+snippet: "Création d'un site rapide et optimisé pour le référencement local d'un cabinet de podologie, avec TanStack Start, du contenu en MDX et une i18n français/allemand"
+featured: null
+_type: project
+technologies: [TanStack Start, React, TypeScript, Tailwind CSS]
+---
+
+## Le projet
+
+Un cabinet de podologie en Valais n'avait aucune présence en ligne. Pas de site, pas de référencement, aucun moyen pour les patients locaux de le trouver. L'objectif était simple : créer un site professionnel et s'assurer qu'il remonte sur les recherches locales pertinentes.
+
+![podanne.ch homepage](/assets/podanne/home.png)
+
+Le cabinet accueille des patients de plusieurs villes alentour, propose une gamme de soins podologiques et fabrique des semelles orthopédiques sur mesure. Tout cela devait être clairement présenté, facile à parcourir, et lisible par les moteurs de recherche.
+
+## Stack et architecture
+
+Le site est construit avec TanStack Start, React et TypeScript. Le style est géré avec Tailwind CSS. Le contenu est écrit en MDX, ce qui permet de mettre à jour les pages sans toucher au code applicatif.
+
+L'internationalisation était une contrainte réelle. Le canton compte des francophones et des germanophones, donc le site devait être entièrement traduit. J'ai utilisé react-i18next pour gérer les traductions sur toutes les pages.
+
+La structure des routes correspond directement à ce que les patients recherchent :
+
+- `/soins` et `/soins/:slug` pour les traitements podologiques individuels
+- `/semelles` pour les semelles orthopédiques sur mesure
+- `/remboursement` pour les informations sur les assurances et les remboursements
+- `/conditions/:slug` pour les pathologies et affections spécifiques du pied
+- `/villes/:slug` pour les pages géolocalisées, une par ville desservie
+- `/blog` pour des articles éducatifs sur la santé du pied
+- `/cabinet` pour présenter le cabinet
+
+Chaque route a ses propres balises meta, ses données structurées (JSON-LD) et son schéma de fil d'Ariane. Les pages par ville ont été pensées pour capter l'intention de recherche locale : chacune cible une ville précise, explique la distance et l'accès au cabinet, et répond aux questions fréquentes via une section FAQ.
+
+![podanne.ch soins page](/assets/podanne/soins.png)
+
+## SEO
+
+Le référencement local était l'objectif technique principal. La structure est intentionnelle : des URLs propres, un sujet par page, une hiérarchie de titres cohérente, et un schéma LocalBusiness sur chaque page. Les articles de blog couvrent les conditions et soins que les patients recherchent réellement : douleurs au talon, ongles incarnés, épine calcanéenne, maladie de Haglund.
+
+Le blog compte 18 articles au lancement, répartis entre pathologies, traitements et guides pratiques.
+
+![podanne.ch blog](/assets/podanne/blog.png)
+
+## Le résultat
+
+Le site a fonctionné. Le carnet de rendez-vous du cabinet s'est rempli. En quelques mois, le cabinet a dû recruter un deuxième podologue pour faire face à la demande.
+
+C'est la mesure de succès la plus concrète qui soit pour un site de commerce local.
