@@ -20,7 +20,7 @@ const inter = Rubik({
 export const metadata: Metadata = {
   title: "Luca Ferro",
   description:
-    "Luca Ferro is a UX/UI designer and frontend developer with hands-on DeFi experience.",
+    "Luca Ferro is a software & data engineer: data pipelines, LLM agents, and real-time trading systems.",
   icons: {
     icon: "/favicon.png",
   },

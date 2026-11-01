@@ -8,25 +8,25 @@
   },
   "home": {
     "whatIDo": {
-      "uxuiDesign": {
-        "title": "UX & UI",
-        "desc": "Designing intuitive and beautiful interfaces that users love to interact with."
+      "softwareSystems": {
+        "title": "Software & Systems",
+        "desc": "Python, C/C++, TypeScript, Linux. REST and WebSocket APIs, containers, CI/CD. Built to run unattended."
       },
-      "frontendDev": {
-        "title": "Frontend",
-        "desc": "Building performant and scalable web applications that last."
+      "dataAi": {
+        "title": "Data & AI systems",
+        "desc": "ETL pipelines, LLM agents, reproducible evaluations and end-to-end observability."
       },
-      "web3": {
-        "title": "Web3 & DeFi",
-        "desc": "Onchain interfaces and protocol integrations built by someone who actually uses them."
+      "tradingDefi": {
+        "title": "Trading & DeFi",
+        "desc": "Options, hedging, yield strategies and onchain analytics. With personal capital at risk."
       }
     }
   },
   "filters": {
     "all": "All"
   },
-  "rooted1": "Pixel-perfect interfaces at speed.",
-  "rooted2": "Less back-and-forth, more iterations, faster product-market fit.",
+  "rooted1": "Software & Data Engineer",
+  "rooted2": "",
   "projects": {
     "title": "Featured Projects"
   },

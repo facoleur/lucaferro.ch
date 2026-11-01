@@ -2,7 +2,7 @@ import { MDXRenderer } from "@/components/MDXRenderer";
 import { Posts } from "@/components/Posts";
 import { meComponents } from "@/mdx-components";
 import { allPosts } from "contentlayer/generated";
-import { Blocks, Code, SplinePointer } from "lucide-react";
+import { CandlestickChart, Database, Server } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 export default function Home() {
@@ -11,12 +11,12 @@ export default function Home() {
   const locale = useLocale();
 
   const featured = [
+    "option-arbitrage",
+    "locdoc",
+    "syncai",
+    "g5",
     "concord",
-    "swapbox-dapp",
-    "athena",
     "mipasa",
-    "themis",
-    "coaching",
   ];
 
   const featuredProjects = allPosts.filter(
@@ -38,21 +38,21 @@ export default function Home() {
 
   return (
     <>
-      <div className="grid sm:grid-cols-[1fr_2fr_1fr]">
+      <div className="grid sm:grid-cols-[1fr_4fr_1fr]">
         <div></div>
         <div className="space-y-24">
-          <div className="">
+          <div>
             <h2 className="text-center text-5xl!">{t("rooted1")}</h2>
-            <h2 className="m-auto flex w-2/3 text-center text-xl! font-normal! text-slate-400">
+            <h2 className="m-auto flex w-full text-center text-xl! font-normal! text-slate-400">
               {t("rooted2")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
-              { key: "uxuiDesign", Icon: SplinePointer },
-              { key: "frontendDev", Icon: Code },
-              { key: "web3", Icon: Blocks },
+              { key: "softwareSystems", Icon: Server },
+              { key: "dataAi", Icon: Database },
+              { key: "tradingDefi", Icon: CandlestickChart },
             ].map(({ key, Icon }) => (
               <div key={key} className="flex flex-col gap-2">
                 <Icon className="h-5 w-5 text-slate-600" />
