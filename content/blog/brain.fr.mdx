@@ -1,0 +1,88 @@
+---
+title: J'ai construit un second cerveau que n'importe quelle IA peut lire
+date: 2026-12-24
+_type: blog
+featured: "/assets/brain/thumbnail.jpg"
+snippet: "Ma mémoire vit dans un repo Git privé, en simples fichiers Markdown. Claude, ChatGPT ou n'importe quel futur agent peut la lire, et aucun d'eux ne la possède."
+technologies: [AI, Markdown, Git]
+---
+
+Chaque outil d'IA veut se souvenir de moi. Chacun connaît une partie de ma vie, et aucun ne parle aux autres. Changer d'outil voulait dire repartir de zéro.
+
+Alors j'ai construit ma propre mémoire : du Markdown, dans un repo Git privé.
+
+<Mermaid chart={`flowchart TB
+  L[LLM<br/>Claude, ChatGPT, tout futur agent]
+  subgraph Brain
+    S[<b>state/</b><br/>dernier état connu]
+    J[<b>journal/</b><br/>historique]
+    K[<b>knowledge/</b><br/>ce que j'ai appris]
+  end
+  L <-->|lit et met à jour| S
+  L -->|ajoute| J
+  L <-->|lit et extrait| K
+`} />
+
+Le Markdown est lisible par tous les LLM et tous les éditeurs. Git apporte l'historique et la synchronisation gratuitement. Le repo n'est que la couche de contexte : tâches, rendez-vous et compta restent dans leurs propres outils.
+
+## Les couches
+
+Le plus dur n'est pas de stocker l'information, c'est de pouvoir la retrouver. Chaque couche a ses propres règles.
+
+```
+brain/
+├── AGENTS.md        # règles lues en premier par chaque agent
+├── SCHEMA.md        # conventions de frontmatter et de nommage
+├── INDEX.md         # carte des domaines
+├── NOW.md           # cette semaine, réécrit souvent
+├── state/           # dernier état connu, modifiable
+│   ├── career/
+│   ├── projects/
+│   ├── people/
+│   ├── organizations/
+│   └── finance/
+├── journal/         # événements datés, append-only
+│   └── 2026/12/2026-12-22.md
+├── decisions/       # arbitrages et résultats
+│   └── 2026/
+├── knowledge/       # ce que j'ai réellement appris
+├── reflections/     # hypothèses, origine tracée
+├── inbox/           # à classer plus tard
+└── archive/         # obsolète, jamais source de vérité
+```
+
+« Je travaille chez X » est un état, il est écrasé. « J'ai signé chez X en octobre » est dans le journal, il ne change jamais.
+
+## Comment les agents le lisent
+
+Un fichier `AGENTS.md` explique à chaque agent comment trouver le contexte sans tout charger.
+
+<Mermaid chart={`sequenceDiagram
+  actor U as Moi
+  participant A as Agent
+  participant R as brain repo
+  U->>A: Question
+  A->>R: Lit AGENTS.md et NOW.md
+  R-->>A: Règles et priorités actuelles
+  A->>R: Lit INDEX.md
+  R-->>A: Domaine pertinent
+  A->>R: Lit 1 à 3 fichiers
+  R-->>A: Résumés et frontmatter
+  opt Contexte insuffisant
+    A->>R: rg sur id et alias
+    R-->>A: Fichiers correspondants
+  end
+  A-->>U: Réponse avec contexte
+`} />
+
+Chaque fichier a un petit frontmatter : un `id` stable, un niveau de `confidence` et un flag `sensitivity`. Tout ce qu'un LLM a déduit sur moi est marqué `origin: ai` et n'est jamais présenté comme un fait. Une information vit à un seul endroit, aucune date inventée, aucun secret.
+
+## Comment je l'alimente
+
+J'ai exporté mes historiques Claude et ChatGPT et je les ai découpés en fichiers Markdown, un par conversation. Un modèle bon marché trie chacun d'eux, puis je consolide ce qui vaut la peine d'être gardé.
+
+## En résumé
+
+Les modèles vont changer. Mon contexte ne devrait pas avoir à le faire.
+
+Comme le brain n'est que des fichiers, je ne dépends d'aucun fournisseur. Prochaine étape : brancher des modèles open-weight qui tournent en local, pour que mon contexte le plus personnel n'ait jamais à quitter ma machine.

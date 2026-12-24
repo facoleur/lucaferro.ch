@@ -1,6 +1,7 @@
 import LottiePlayer from "@/components/Lottie";
 import LocdocArch from "@/components/LocdocArch";
 import LocdocCICD from "@/components/LocdocCICD";
+import Mermaid from "@/components/Mermaid";
 import OptionArbArch from "@/components/OptionArbArch";
 import PostCard from "@/components/PostCard";
 import "katex/dist/katex.min.css";
@@ -185,6 +186,7 @@ export const mdxComponents: MDXComponents = {
   LottiePlayer,
   LocdocArch,
   LocdocCICD,
+  Mermaid,
   OptionArbArch,
   BlockMath: (props) => (
     <div className="my-6">

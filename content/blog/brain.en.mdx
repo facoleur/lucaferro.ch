@@ -1,0 +1,88 @@
+---
+title: I built a second brain that any AI can read
+date: 2026-12-24
+_type: blog
+featured: "/assets/brain/thumbnail.jpg"
+snippet: "My memory lives in a private Git repo of plain Markdown files. Claude, ChatGPT or any future agent can read it, and none of them owns it."
+technologies: [AI, Markdown, Git]
+---
+
+Every AI tool wants to remember me. Each one knows a slice of my life, and none of them talk to each other. Switching tools meant starting from zero.
+
+So I built my own memory: plain Markdown, in a private Git repo.
+
+<Mermaid chart={`flowchart TB
+  L[LLM<br/>Claude, ChatGPT, any future agent]
+  subgraph Brain
+    S[<b>state/</b><br/>latest known state]
+    J[<b>journal/</b><br/>history log]
+    K[<b>knowledge/</b><br/>what I learned]
+  end
+  L <-->|read and update| S
+  L -->|append| J
+  L <-->|read and extract| K
+`} />
+
+Markdown is readable by every LLM and every editor. Git gives history and sync for free. The repo is the context layer only: tasks, appointments and accounting stay in their own tools.
+
+## Layers
+
+The hard part isn't storing information, it's keeping it retrievable. Each layer has its own rules.
+
+```
+brain/
+├── AGENTS.md        # rules every agent reads first
+├── SCHEMA.md        # frontmatter and naming conventions
+├── INDEX.md         # map of domains
+├── NOW.md           # this week, rewritten often
+├── state/           # latest known state, mutable
+│   ├── career/
+│   ├── projects/
+│   ├── people/
+│   ├── organizations/
+│   └── finance/
+├── journal/         # dated events, append-only
+│   └── 2026/12/2026-12-22.md
+├── decisions/       # trade-offs and outcomes
+│   └── 2026/
+├── knowledge/       # what I actually learned
+├── reflections/     # hypotheses, origin tracked
+├── inbox/           # to classify later
+└── archive/         # obsolete, never source of truth
+```
+
+"I work at X" is state, it gets overwritten. "I signed with X in October" is journal, it never changes.
+
+## How agents read it
+
+An `AGENTS.md` tells every agent how to find context without loading everything.
+
+<Mermaid chart={`sequenceDiagram
+  actor U as Me
+  participant A as Agent
+  participant R as brain repo
+  U->>A: Question
+  A->>R: Read AGENTS.md and NOW.md
+  R-->>A: Rules and current priorities
+  A->>R: Read INDEX.md
+  R-->>A: Relevant domain
+  A->>R: Read 1 to 3 files
+  R-->>A: Summaries and frontmatter
+  opt Not enough context
+    A->>R: rg on id and aliases
+    R-->>A: Matching files
+  end
+  A-->>U: Answer with context
+`} />
+
+Each file carries a small frontmatter: a stable `id`, a `confidence` level and a `sensitivity` flag. Anything an LLM inferred about me is tagged `origin: ai` and never presented as fact. One piece of information lives in one place, no invented dates, no secrets.
+
+## How I feed it
+
+I exported my Claude and ChatGPT histories and split them into Markdown files, one per conversation. A cheap model triages each one, then I consolidate what's worth keeping.
+
+## Bottom line
+
+Models will change. My context shouldn't have to.
+
+Because the brain is just files, I'm not tied to any provider. Next step: plugging in open-weight models running locally, so my most personal context never has to leave my machine.
