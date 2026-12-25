@@ -35,7 +35,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className="bg-slate-100 dark:bg-gray-950"
     >
