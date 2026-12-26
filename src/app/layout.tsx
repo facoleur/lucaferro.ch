@@ -1,6 +1,7 @@
 import Footer from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Providers } from "@/components/QueryLayout";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { Rubik } from "next/font/google";
@@ -47,6 +48,7 @@ export default async function RootLayout({
             <Footer />
           </div>
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
