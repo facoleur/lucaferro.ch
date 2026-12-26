@@ -1,9 +1,20 @@
 import { Article } from "@/components/Article";
 import PostCard from "@/components/PostCard";
-import { allPosts, Post } from "contentlayer/generated";
+import { getPost, getPostMetadata } from "@/lib/posts";
+import { allPosts } from "contentlayer/generated";
+import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return getPostMetadata(slug, await getLocale());
+}
 
 export const Page = async ({
   params,
@@ -14,12 +25,7 @@ export const Page = async ({
 
   const locale = await getLocale();
 
-  const post = allPosts.find((post) => {
-    const fileName = post._raw.sourceFileName.replace(/\.mdx?$/, "");
-    const contentSlug = fileName.replace(`.${locale}`, "");
-
-    return contentSlug === slug;
-  }) as Post;
+  const post = getPost(slug, locale);
 
   if (!post) {
     return notFound();

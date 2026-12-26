@@ -1,6 +1,8 @@
 import Footer from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Providers } from "@/components/QueryLayout";
+import { defaultOgImage, siteDescription, siteName } from "@/lib/posts";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { Rubik } from "next/font/google";
@@ -18,9 +20,16 @@ const inter = Rubik({
 });
 
 export const metadata: Metadata = {
-  title: "Luca Ferro",
-  description:
-    "Luca Ferro is a software & data engineer: data pipelines, LLM agents, and real-time trading systems.",
+  metadataBase: new URL("https://lucaferro.ch"),
+  title: { default: siteName, template: `%s | ${siteName}` },
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    siteName,
+    title: siteName,
+    description: siteDescription,
+    images: [defaultOgImage],
+  },
   icons: {
     icon: "/favicon.png",
   },
@@ -47,6 +56,7 @@ export default async function RootLayout({
             <Footer />
           </div>
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
